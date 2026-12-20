@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Coffee-App icon: a cream coffee bean on terracotta. The PNGs next to this
+       file are made from it with macOS's own tools (see README). iOS rounds the
+       corners itself, so the picture is a full square. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C05C32"/>
+      <stop offset="1" stop-color="#A84923"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="rotate(35 512 512)">
+    <ellipse cx="512" cy="512" rx="218" ry="300" fill="#FBF4EA"/>
+    <path d="M512 262c-86 120 86 380 0 500" fill="none" stroke="#B3512A" stroke-width="38" stroke-linecap="round"/>
+  </g>
+</svg>
