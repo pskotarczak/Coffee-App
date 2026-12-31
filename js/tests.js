@@ -15,7 +15,7 @@ import {
 import {
   addRecent, findRanges, matchesAll, MAX_RECENT, parseRecent, popularNotes, queryWords, SCOPES, searchCoffees,
 } from './search.js';
-import { countCountriesIn, countryStats, groupByCountry, sortCoffees } from './sorting.js';
+import { countCountriesIn, countryStats, groupByCountry, groupByProcess, sortCoffees } from './sorting.js';
 import {
   altitudeFilter, altitudeLimits, applyFilters, copyFilters, countryOptions, createFilterState, emptyFilters, isFiltering,
   isQuickOn, matchesFilters, roasterOptions, sameFilters, toggleQuick,
@@ -407,6 +407,11 @@ group('Sorting the list', (test) => {
     same(names(sortCoffees(listCoffees(), 'nowe')), ['Ćma', 'Arbuz', 'Zebra', 'Lody', 'Łasica', 'Mleko']));
   test('"Najwyżej uprawiane": by top altitude, unknown last', () =>
     same(names(sortCoffees(listCoffees(), 'wysokosc')), ['Mleko', 'Arbuz', 'Zebra', 'Łasica', 'Ćma', 'Lody']));
+  test('"Obróbka A–Z": one section per kind in any letter case, unknown last', () => {
+    const { coffees } = parseCoffees('Lp.,Nazwa kawy,Obróbka\n1,Mleko,washed\n2,Zebra,\n3,Lody,Natural\n4,Arbuz,Washed');
+    same(groupByProcess(coffees).map((g) => [g.name, names(g.coffees)]),
+      [['Natural', ['Lody']], ['Washed', ['Arbuz', 'Mleko']], ['Nieznana obróbka', ['Zebra']]]);
+  });
   test('sorting does not change the original list', () => {
     const list = listCoffees();
     sortCoffees(list, 'nazwa');
@@ -499,7 +504,12 @@ const found = (query, scope) => searchCoffees(searchSample(), query, scope).map(
 
 group('Search results', (test) => {
   const first = (query, scope) => searchCoffees(searchSample(), query, scope)[0];
-  test('five places to look', () => same(SCOPES.map((s) => s.label), ['Wszędzie', 'Nuty', 'Nazwa', 'Kraj i region', 'Palarnia']));
+  test('six places to look', () => same(SCOPES.map((s) => s.label), ['Wszędzie', 'Nuty', 'Nazwa', 'Kraj i region', 'Palarnia', 'Obróbka']));
+  test('Obróbka: its own place to look, and part of everywhere', () => {
+    const { coffees } = parseCoffees('Lp.,Nazwa kawy,Kraj,Obróbka\n1,Mleko,Kenia,Washed\n2,Washed Zebra,Peru,Natural');
+    const look = (scope) => searchCoffees(coffees, 'WASH', scope).map((m) => [m.coffee.name, m.hits]);
+    same([look('process'), look('all')], [[['Mleko', ['Washed']]], [['Mleko', ['Washed']], ['Washed Zebra', []]]]);
+  });
   test('everywhere, A–Z (Polish order)', () => same(found('czekolada'), ['Arbuz', 'Łódź Poranna', 'Zebra']));
   test('"zurawina" finds the note "Żurawina"', () => same([found('zurawina'), first('zurawina').hits], [['Łódź Poranna'], ['Żurawina']]));
   test('"lodz" finds "Łódź" in the name', () => same([found('lodz', 'name'), first('lodz', 'name').nameRanges], [['Łódź Poranna'], [[0, 4]]]));
@@ -1183,6 +1193,18 @@ group('Safety', (test) => {
     flat.innerHTML = coffees.map((c) => coffeeRow(c, people, { showCountry: true })).join('');
     onlyText(screen.el, 'Kawy');
     onlyText(flat, 'Kawy sorted');
+    const savedSort = localStorage.getItem('coffee-app:sort');
+    localStorage.setItem('coffee-app:sort', 'obrobka');
+    try {
+      const grouped = createKawyScreen({ store: trapStore(), filters: createFilterState(), refresh: () => {} });
+      onlyText(grouped.el, 'Kawy by Obróbka');
+      // slice: the section title starts with a capital letter
+      check(grouped.el.textContent.includes(TRAP('process').slice(1)), 'the trapped Obróbka is not shown as written');
+      grouped.destroy();
+    } finally {
+      if (savedSort === null) localStorage.removeItem('coffee-app:sort');
+      else localStorage.setItem('coffee-app:sort', savedSort);
+    }
     const shown = screen.el.textContent.includes(TRAP('name'));
     screen.destroy();
     check(shown, 'the trapped name is not shown as written');

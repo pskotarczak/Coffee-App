@@ -114,7 +114,7 @@ export function createSearchScreen({ store, field }) {
     }
     const text = tidy(query);
     if (!queryWords(text).length) {
-      summary.textContent = data.coffees.length ? 'Wpisz nazwę, nutę, kraj lub palarnię' : 'W arkuszu nie ma jeszcze kaw';
+      summary.textContent = data.coffees.length ? 'Wpisz nazwę, nutę, kraj, palarnię lub obróbkę' : 'W arkuszu nie ma jeszcze kaw';
       results.innerHTML = startHTML(data.coffees);
       return;
     }
