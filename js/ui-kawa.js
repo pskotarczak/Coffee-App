@@ -43,6 +43,8 @@ function sheetHTML(coffee, people) {
     ['Kraje', coffee.blend ? countries : ''],
     ['Region', coffee.region],
     ['Wysokość', formatAltitude(coffee.altitude, { npm: true })],
+    ['Odmiana', coffee.variety],
+    ['Obróbka', coffee.process],
   ].filter(([, value]) => value);
   const links = coffee.countries.map((c) => `<li><a class="detail-row" href="#/kraj/${encodeURIComponent(c.id)}">`
     + `<span>${esc(c.name)} w atlasie</span>${icon('chevron', 14, 2.6)}</a></li>`);

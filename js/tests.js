@@ -228,7 +228,7 @@ group('Sheet rows to coffees', (test) => {
   test('empty cells are empty text, never "undefined"', () => {
     const data = sample();
     for (const c of data.coffees) {
-      for (const key of ['name', 'roaster', 'region', 'species', 'roast', 'brew', 'place', 'price', 'date']) {
+      for (const key of ['name', 'roaster', 'region', 'species', 'variety', 'process', 'roast', 'brew', 'place', 'price', 'date']) {
         check(typeof c[key] === 'string', `${c.name}: ${key} is ${typeof c[key]}`);
       }
     }
@@ -542,6 +542,22 @@ group('Before typing', (test) => {
     same(addRecent(list, '   ') === list, true);
   });
   test('a broken saved list is ignored', () => same([parseRecent('nie json'), parseRecent('["a",1,"",null,"b"]'), parseRecent(null)], [[], ['a', 'b'], []]));
+});
+
+group('Coffee page', (test) => {
+  // The rows under "Pochodzenie", as [label, value].
+  const originRows = (csv) => {
+    const store = fakeStore({ data: parseCoffees(csv) });
+    const { el } = createCoffeeScreen({ store }, '1');
+    return [...el.querySelectorAll('.detail-value')].map((v) => [v.previousElementSibling.textContent, v.textContent]);
+  };
+  test('variety and processing are shown as written', () =>
+    same(originRows('Lp.,Nazwa kawy,Kraj,Region,Obróbka,Odmiana\n1,Kawa X,Kenia,Nyeri,Washed,"SL 28, Batian"'),
+      [['Region', 'Nyeri'], ['Odmiana', 'SL 28, Batian'], ['Obróbka', 'Washed']]));
+  test('only the one that is filled in is shown', () =>
+    same(originRows('Lp.,Nazwa kawy,Kraj,Obróbka,Odmiana\n1,Kawa X,Kenia,Natural,'), [['Obróbka', 'Natural']]));
+  test('empty cells or missing columns leave no row', () =>
+    same([originRows('Lp.,Nazwa kawy,Kraj,Obróbka,Odmiana\n1,Kawa X,Kenia,,'), originRows('Lp.,Nazwa kawy,Kraj\n1,Kawa X,Kenia')], [[], []]));
 });
 
 group('Search screen', (test) => {
