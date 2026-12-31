@@ -2,4 +2,4 @@
 // as VERSION in sw.js (the self-tests check this): raise both by one on every
 // deploy, so the phones download the new files.
 
-export const VERSION = 2;
+export const VERSION = 3;

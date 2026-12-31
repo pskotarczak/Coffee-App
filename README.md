@@ -25,10 +25,11 @@ The app finds the columns by the names in the sheet's first row, so their order 
 | `Palenie` | `Jasne`, `Średnie` or `Ciemne`. |
 | `Przemek`, `Dominika` | `Smakuje`, `Średnio` or `Nie smakuje` (emoji are fine). Leave empty if not rated yet. |
 | `Notatki` | Tasting notes separated by commas: `czekolada, wiśnia`. |
+| `Obróbka` | The processing, such as `Washed` or `Natural`. Write each kind the same way every time: the **Obróbka** button under the **Kawy** title lists the kinds, **Sortuj → Obróbka A–Z** makes one group per word (capital letters don't matter), and coffees with an empty cell go under **Nieznana obróbka**. |
 | `Data` | `21/02/2026`, `21.02.2026` or `2026-02-21`. |
 | `Cena (zł)` | A number such as `65` (shown as "65,00 zł"), or any text, shown as written. |
 | `Lp.` | A number. Higher numbers count as added later (for the sort order "Ostatnio dodane"). |
-| `Palarnia / Producent`, `Region`, `Rodzaj`, `Odmiana`, `Obróbka`, `Metoda parzenia`, `Miejsce zakupu` | Any text, shown as written. |
+| `Palarnia / Producent`, `Region`, `Rodzaj`, `Odmiana`, `Metoda parzenia`, `Miejsce zakupu` | Any text, shown as written. |
 
 ## Change the sheet link
 

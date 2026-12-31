@@ -27,6 +27,7 @@ export const SCOPES = [
   { id: 'name', label: 'Nazwa' },
   { id: 'origin', label: 'Kraj i region' },
   { id: 'roaster', label: 'Palarnia' },
+  { id: 'process', label: 'Obróbka' },
 ];
 export const DEFAULT_SCOPE = 'all';
 
@@ -38,6 +39,7 @@ const FIELDS = {
   region: (c) => (c.region ? [c.region] : []),
   roaster: (c) => (c.roaster ? [c.roaster] : []),
   roast: (c) => (c.roast ? [c.roast] : []),
+  process: (c) => (c.process ? [c.process] : []),
   species: (c) => (c.species ? [c.species] : []),
   brew: (c) => (c.brew ? [c.brew] : []),
   place: (c) => (c.place ? [c.place] : []),
@@ -49,6 +51,7 @@ const SCOPE_FIELDS = {
   name: ['name'],
   origin: ['countries', 'region'],
   roaster: ['roaster'],
+  process: ['process'],
 };
 
 // Folded copies of each coffee's texts, made once per downloaded sheet.
@@ -96,6 +99,7 @@ function describeMatch(coffee, words, fields) {
       ...matching('region'),
       ...matching('roaster'),
       ...matching('roast').map((roast) => `${roast} palenie`),
+      ...matching('process'),
       ...matching('species'),
       ...matching('brew'),
       ...matching('place'),

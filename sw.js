@@ -6,7 +6,7 @@
 // phones then download the new files the next time the app is opened, switch
 // to them, and delete the old copy.
 
-const VERSION = 2;
+const VERSION = 3;
 const PREFIX = 'coffee-app-v';
 const CACHE = PREFIX + VERSION;
 

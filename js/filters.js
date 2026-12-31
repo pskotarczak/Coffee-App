@@ -3,12 +3,12 @@
 
 import { altitudeSpan } from './data.js';
 import { formatInt, NBSP } from './format.js';
-import { compareText, countryStats } from './sorting.js';
+import { compareText, countryStats, groupByProcess } from './sorting.js';
 import { fold } from './text.js';
 
-/** No filters: every coffee is shown. Ratings use the rating keys ('like', 'meh', 'dislike'). */
+/** No filters: every coffee is shown. Ratings use the rating keys ('like', 'meh', 'dislike'); process is a key from processOptions(). */
 export function emptyFilters() {
-  return { countries: [], roast: '', altitude: null, ratings: { p: '', d: '' }, roaster: '' };
+  return { countries: [], process: '', roast: '', altitude: null, ratings: { p: '', d: '' }, roaster: '' };
 }
 
 /** An independent copy: the Filtry sheet changes a copy until "Pokaż N kaw". */
@@ -20,14 +20,14 @@ export const copyFilters = (f) => ({
 });
 
 const filterKey = (f) => JSON.stringify([
-  [...f.countries].sort(), f.roast, f.altitude && [f.altitude.lo, f.altitude.hi], f.ratings.p, f.ratings.d, fold(f.roaster),
+  [...f.countries].sort(), f.roast, f.altitude && [f.altitude.lo, f.altitude.hi], f.ratings.p, f.ratings.d, fold(f.roaster), f.process,
 ]);
 
 /** True when both pick the same coffees in the same way. */
 export const sameFilters = (a, b) => filterKey(a) === filterKey(b);
 
 export function isFiltering(f) {
-  return f.countries.length > 0 || Boolean(f.roast || f.altitude || f.roaster || f.ratings.p || f.ratings.d);
+  return f.countries.length > 0 || Boolean(f.process || f.roast || f.altitude || f.roaster || f.ratings.p || f.ratings.d);
 }
 
 /**
@@ -37,6 +37,7 @@ export function isFiltering(f) {
  */
 export function matchesFilters(coffee, f) {
   if (f.countries.length && !coffee.countries.some((c) => f.countries.includes(c.id))) return false;
+  if (f.process && fold(coffee.process) !== f.process) return false;
   if (f.roast && coffee.roastKey !== f.roast) return false;
   if (f.altitude) {
     if (!coffee.altitude) return false;
@@ -70,6 +71,11 @@ export function countryOptions(coffees) {
   return countryStats(coffees)
     .map((s) => ({ id: s.country.id, name: s.country.name, count: s.coffees.length }))
     .sort((a, b) => b.count - a.count || compareText(a.name, b.name));
+}
+
+/** Kinds of processing in the sheet (the same word in any letter case counts once), A–Z: [{ id, name, count }]. */
+export function processOptions(coffees) {
+  return groupByProcess(coffees).filter((g) => g.key).map((g) => ({ id: g.key, name: g.name, count: g.coffees.length }));
 }
 
 /** Roasters in the sheet (the same name in any letter case counts once), A–Z, with their number of coffees. */
