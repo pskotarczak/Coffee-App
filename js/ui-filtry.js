@@ -5,7 +5,7 @@
 
 import {
   altitudeFilter, altitudeLimits, applyFilters, copyFilters, countryOptions, emptyFilters,
-  isFiltering, roasterOptions, sameFilters,
+  isFiltering, processOptions, roasterOptions, sameFilters,
 } from './filters.js';
 import { countCoffees, formatInt, NBSP, showCoffees } from './format.js';
 import { fold } from './text.js';
@@ -98,6 +98,7 @@ export function openFilterSheet({ store, filters, opener }) {
   function mainHTML() {
     const coffees = data.coffees;
     const countries = countryOptions(coffees);
+    const processes = processOptions(coffees);
     const people = data.people || DEFAULT_PEOPLE;
     limits = altitudeLimits(coffees);
     let html = '';
@@ -106,6 +107,11 @@ export function openFilterSheet({ store, filters, opener }) {
         + `<h2 class="fsec-title" id="filtry-kraj">Kraj pochodzenia</h2><span class="fsec-note" data-ref="picked"></span></div>`
         + `<div class="fchips">${countries.map((c) => `<button type="button" class="fchip" data-country="${esc(c.id)}" aria-label="${esc(`${c.name}, ${countCoffees(c.count)}`)}">`
         + `${esc(c.name)} <span class="fchip-n">${c.count}</span></button>`).join('')}</div></section>`;
+    }
+    if (processes.length) {
+      html += `<section class="fsec" aria-labelledby="filtry-obrobka"><div class="fsec-head"><h2 class="fsec-title" id="filtry-obrobka">Obróbka</h2></div>`
+        + `<div class="fchips">${processes.map((o) => `<button type="button" class="fchip" data-process="${esc(o.id)}" aria-label="${esc(`${o.name}, ${countCoffees(o.count)}`)}">`
+        + `${esc(o.name)} <span class="fchip-n">${o.count}</span></button>`).join('')}</div></section>`;
     }
     html += `<section class="fsec" aria-labelledby="filtry-palenie"><div class="fsec-head"><h2 class="fsec-title" id="filtry-palenie">Palenie</h2></div>`
       + `${segmented({ id: 'roast', label: 'Palenie', options: ROASTS })}</section>`;
@@ -142,6 +148,9 @@ export function openFilterSheet({ store, filters, opener }) {
   function sync() {
     for (const chip of mainBody.querySelectorAll('[data-country]')) {
       chip.setAttribute('aria-pressed', String(draft.countries.includes(chip.dataset.country)));
+    }
+    for (const chip of mainBody.querySelectorAll('[data-process]')) {
+      chip.setAttribute('aria-pressed', String(draft.process === chip.dataset.process));
     }
     if (refs.picked) refs.picked.textContent = draft.countries.length ? `Wybrano ${draft.countries.length}` : 'Wszystkie';
     for (const seg of mainBody.querySelectorAll('[data-seg]')) {
@@ -230,6 +239,12 @@ export function openFilterSheet({ store, filters, opener }) {
     if (chip) {
       const id = chip.dataset.country;
       draft.countries = draft.countries.includes(id) ? draft.countries.filter((c) => c !== id) : [...draft.countries, id];
+      sync();
+      return;
+    }
+    const processChip = target.closest('[data-process]');
+    if (processChip) { // one kind at a time; tapping it again turns it off
+      draft.process = draft.process === processChip.dataset.process ? '' : processChip.dataset.process;
       sync();
       return;
     }

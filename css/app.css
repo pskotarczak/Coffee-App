@@ -240,6 +240,8 @@ svg { flex-shrink: 0; }
 .chip::after { content: ""; position: absolute; inset: -5px -4px; }
 .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--accent-fill); color: var(--on-accent-fill); font-weight: 600; }
 
+.chip .i-chevron { flex-shrink: 0; margin-left: 5px; transform: rotate(90deg); }
+
 /* Grouped lists ----------------------------------------------------------------- */
 
 .list > :first-child { margin-top: calc(17 * var(--px)); }
@@ -443,8 +445,9 @@ a.detail-row:focus-visible { outline-offset: -2px; }
   left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right));
   bottom: calc(8px + var(--safe-bottom));
   display: flex; flex-direction: column; gap: 8px;
-  max-width: 500px; margin: 0 auto;
+  max-width: 500px; max-height: calc(100% - 24px - var(--safe-top) - var(--safe-bottom)); margin: 0 auto;
 }
+.action-group[role="radiogroup"] { min-height: 0; overflow-y: auto; } /* a long list scrolls; Anuluj stays */
 .action-group { display: block; width: 100%; overflow: hidden; border-radius: 22px; background: var(--surface); }
 .action-title {
   padding: 14px 16px 8px; text-align: center;
@@ -462,6 +465,7 @@ a.detail-row:focus-visible { outline-offset: -2px; }
 .action[aria-checked="true"] { color: var(--accent); font-weight: 600; }
 .action:focus-visible, .action-cancel:focus-visible { outline-offset: -3px; }
 .action-cancel {
+  flex-shrink: 0;
   min-height: calc(56 * var(--px)); padding: 8px 20px; text-align: center;
   font-size: calc(17 * var(--px)); font-weight: 600; color: var(--accent);
 }

@@ -50,7 +50,7 @@ export const NO_PROCESS = 'Nieznana obróbka';
 /**
  * Sections for "Obróbka A–Z": the same word in any letter case is one section;
  * coffees with an empty "Obróbka" come last.
- * -> [{ name, coffees (A–Z) }]
+ * -> [{ key, name, coffees (A–Z) }]; key is '' for the unknown ones
  */
 export function groupByProcess(coffees) {
   const groups = new Map();
@@ -61,7 +61,7 @@ export function groupByProcess(coffees) {
   }
   return [...groups.values()]
     .sort((a, b) => !a.key - !b.key || compareText(a.name, b.name))
-    .map(({ name, coffees: list }) => ({ name, coffees: list.sort(byName) }));
+    .map((g) => ({ ...g, coffees: g.coffees.sort(byName) }));
 }
 
 /** Number of different countries; blends count for every country they list. */

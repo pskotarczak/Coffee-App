@@ -2,7 +2,7 @@
 // and the list (grouped by country or processing, or flat for the other sort orders).
 
 import { describeError, deviceStorage } from './data.js';
-import { altitudeLimits, applyFilters, isFiltering, isQuickOn, QUICK_FILTERS, toggleQuick } from './filters.js';
+import { altitudeLimits, applyFilters, isFiltering, isQuickOn, processOptions, QUICK_FILTERS, toggleQuick } from './filters.js';
 import { countCoffees, countCountries, formatAltitude } from './format.js';
 import { countCountriesIn, DEFAULT_SORT, groupByCountry, groupByProcess, SORTS, sortCoffees } from './sorting.js';
 import { coffeeRow, DEFAULT_PEOPLE, esc, icon, messageHTML, skeletonHTML, statusLine, statusLineHTML } from './ui.js';
@@ -17,6 +17,15 @@ function groupHTML(id, title, meta, rows) {
   return `<section class="group" aria-labelledby="${esc(id)}"><div class="group-head">`
     + `<h2 class="group-title" id="${esc(id)}">${esc(title)}</h2><span class="group-meta">${esc(meta)}</span></div>`
     + `<div class="card"><ul class="rows">${rows.join('')}</ul></div></section>`;
+}
+
+/** The "Obróbka" chip: a tap lists the kinds of processing. Hidden while the sheet has none. */
+function processChipHTML(coffees, f) {
+  const options = processOptions(coffees);
+  if (!options.length && !f.process) return '';
+  const picked = f.process && (options.find((o) => o.id === f.process)?.name || f.process);
+  return `<button type="button" class="chip" data-process-chip aria-haspopup="dialog" aria-pressed="${Boolean(picked)}">`
+    + `${esc(picked ? `Obróbka: ${picked}` : 'Obróbka')}${icon('chevron', 11, 3)}</button>`;
 }
 
 /** refresh(): downloads the sheet now (pull to refresh) and resolves when done. */
@@ -67,7 +76,9 @@ export function createKawyScreen({ store, filters, refresh }) {
     const people = data.people || DEFAULT_PEOPLE;
     counts.textContent = `${countCoffees(data.coffees.length)} · ${countCountries(countCountriesIn(data.coffees))}`;
     chips.hidden = false;
-    chips.innerHTML = QUICK_FILTERS.map((q) => `<button type="button" class="chip" data-chip="${q.id}" aria-pressed="${isQuickOn(q.id, f, limits)}">${esc(q.label)}</button>`).join('');
+    const quick = QUICK_FILTERS.map((q) => `<button type="button" class="chip" data-chip="${q.id}" aria-pressed="${isQuickOn(q.id, f, limits)}">${esc(q.label)}</button>`);
+    quick.splice(1, 0, processChipHTML(data.coffees, f)); // right after "Wszystkie", so it shows without scrolling
+    chips.innerHTML = quick.join('');
     dot.hidden = !isFiltering(f);
     filtersButton.setAttribute('aria-label', isFiltering(f) ? 'Filtry (włączone)' : 'Filtry');
 
@@ -91,7 +102,22 @@ export function createKawyScreen({ store, filters, refresh }) {
     }
   }
 
+  async function pickProcess(opener) {
+    const kinds = processOptions(store.state.data.coffees).map((o) => ({ id: o.id, label: o.name }));
+    const selected = filters.get().process;
+    const choice = await openActionSheet({ title: 'Obróbka', options: [{ id: '', label: 'Wszystkie' }, ...kinds], selected, opener });
+    if (choice === null || choice === selected) return;
+    filters.set({ ...filters.get(), process: choice });
+    chips.querySelector('[data-process-chip]')?.focus({ preventScroll: true }); // the chips were redrawn
+    scroller.scrollTop = 0;
+  }
+
   chips.addEventListener('click', (event) => {
+    const processChip = event.target.closest('[data-process-chip]');
+    if (processChip) {
+      pickProcess(processChip);
+      return;
+    }
     const chip = event.target.closest('[data-chip]');
     const data = store.state.data;
     if (!chip || !data) return;

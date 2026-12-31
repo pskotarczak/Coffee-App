@@ -18,7 +18,7 @@ import {
 import { countCountriesIn, countryStats, groupByCountry, groupByProcess, sortCoffees } from './sorting.js';
 import {
   altitudeFilter, altitudeLimits, applyFilters, copyFilters, countryOptions, createFilterState, emptyFilters, isFiltering,
-  isQuickOn, matchesFilters, roasterOptions, sameFilters, toggleQuick,
+  isQuickOn, matchesFilters, processOptions, roasterOptions, sameFilters, toggleQuick,
 } from './filters.js';
 import { bandSVG, placeBand, ridgeX } from './hero.js';
 import { coffeeRow, esc, fitText, markHTML, ratingPills, rowSubtitle, statusLine, statusLineHTML } from './ui.js';
@@ -444,6 +444,26 @@ group('Quick filters', (test) => {
     same(shown({ ...emptyFilters(), altitude: { lo: 1000, hi: 1400 } }), ['Łasica', 'Arbuz']));
   test('a blend matches any of its countries', () => same(shown({ ...emptyFilters(), countries: ['kenia'] }), ['Lody']));
   test('one person\'s rating', () => same(shown({ ...emptyFilters(), ratings: { p: 'like', d: '' } }), ['Mleko', 'Łasica', 'Lody']));
+  const PROCESS_SAMPLE = 'Lp.,Nazwa kawy,Obróbka\n1,Mleko,washed\n2,Zebra,\n3,Lody,Natural\n4,Arbuz,Washed';
+  test('kinds of processing: any letter case counts once, empty cells are left out', () =>
+    same(processOptions(parseCoffees(PROCESS_SAMPLE).coffees).map((o) => [o.id, o.name, o.count]), [['natural', 'Natural', 1], ['washed', 'Washed', 2]]));
+  test('filter by processing', () => {
+    const f = { ...emptyFilters(), process: 'washed' };
+    same([names(applyFilters(parseCoffees(PROCESS_SAMPLE).coffees, f)), isFiltering(f), sameFilters(f, emptyFilters())], [['Mleko', 'Arbuz'], true, false]);
+  });
+  test('the "Obróbka" chip: after "Wszystkie", names the picked kind, hidden when the sheet has none', () => {
+    const chipsFor = (csv, process) => {
+      const filters = createFilterState();
+      filters.set({ ...emptyFilters(), process });
+      const screen = createKawyScreen({ store: fakeStore({ data: parseCoffees(csv) }), filters, refresh: () => {} });
+      screen.destroy();
+      return [...screen.el.querySelectorAll('.chip')].slice(0, 2).map((c) => [c.textContent, c.getAttribute('aria-pressed')]);
+    };
+    same([chipsFor(PROCESS_SAMPLE, ''), chipsFor(PROCESS_SAMPLE, 'washed'), chipsFor('Nazwa kawy\nMleko', '')], [
+      [['Wszystkie', 'true'], ['Obróbka', 'false']],
+      [['Wszystkie', 'false'], ['Obróbka: Washed', 'true']],
+      [['Wszystkie', 'true'], ['Oboje lubią', 'false']]]);
+  });
   test('filters by roaster ignore case', () =>
     same(listCoffees().filter((c) => matchesFilters(c, { ...emptyFilters(), roaster: 'palarnia próbna' })).length, 1));
 });
